@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="An agent that answers questions about your CSV files"
+      data-i18n-content="app.description"
+    />
+    <title>csv-analyzer</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/main.js"></script>
+  </head>
+  <body>
+    <header>
+      <label for="language" data-i18n="language.label">Language</label>
+      <select id="language"></select>
+    </header>
+    <main>
+      <h1>csv-analyzer</h1>
+      <p data-i18n="app.intro">Soon you'll be able to upload a CSV and ask it questions, like “Which month had the most sales?”</p>
+      <p id="status" role="status" data-i18n="status.connecting">Connecting to the server…</p>
+    </main>
+  </body>
+</html>

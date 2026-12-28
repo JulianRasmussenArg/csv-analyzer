@@ -1,0 +1,8 @@
+{
+  "app.description": "An agent that answers questions about your CSV files",
+  "app.intro": "Soon you'll be able to upload a CSV and ask it questions, like “Which month had the most sales?”",
+  "language.label": "Language",
+  "status.connecting": "Connecting to the server…",
+  "status.connected": "Server connected.",
+  "status.failed": "Couldn't connect to the server. Reload the page to try again."
+}
