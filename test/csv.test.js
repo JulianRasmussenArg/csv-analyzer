@@ -53,6 +53,7 @@ test('explains what is wrong with a file', () => {
   fails(' \n ', 'file_empty');
   fails('a,b\n', 'no_rows');
   fails('a,b\n1,2\n1,2,3', 'inconsistent_columns', { line: 3 });
+  fails(`${'a,'.repeat(200)}a\n${'1,'.repeat(200)}1`, 'too_many_columns', { max: 200 });
   fails('a,b\n"1,2', 'not_a_csv');
   fails('PK\x03\x04\0\0', 'not_a_csv');
 });

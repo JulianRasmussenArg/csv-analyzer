@@ -20,26 +20,44 @@
     </header>
     <main>
       <h1>csv-analyzer</h1>
-      <p data-i18n="app.intro">Upload a CSV to see what's in it. Soon you'll be able to ask it questions, like “Which month had the most sales?”</p>
+      <p data-i18n="app.intro">Upload a CSV and ask it questions, like “Which month had the most sales?”</p>
 
       <div class="actions">
         <input id="file" class="visually-hidden" type="file" accept=".csv,text/csv" />
         <label for="file" class="button primary" data-i18n="upload.choose">Choose a CSV file</label>
         <button id="sample" class="button" type="button" data-i18n="upload.sample">Try a sample file</button>
       </div>
-      <p class="hint" data-i18n="upload.limits">Up to 5 MB. Your file isn't stored.</p>
+      <p class="hint" data-i18n="upload.limits">Up to 5 MB. This site doesn't store your file. Your questions, the column names and the data needed to answer are sent to Claude, Anthropic's AI model.</p>
       <p id="status" role="status"></p>
 
       <section id="preview" aria-labelledby="preview-title" hidden>
         <h2 id="preview-title" data-i18n="preview.title">What's in the file</h2>
         <p id="summary"></p>
         <div class="table-scroll" tabindex="0" role="region" aria-labelledby="preview-title">
-          <table>
-            <thead><tr id="columns"></tr></thead>
-            <tbody id="rows"></tbody>
-          </table>
+          <table id="preview-table"></table>
         </div>
         <p id="preview-note" class="hint"></p>
+      </section>
+
+      <section id="chat" aria-labelledby="chat-title" hidden>
+        <h2 id="chat-title" data-i18n="chat.title">Ask about your data</h2>
+        <ol id="messages" aria-live="polite"></ol>
+        <p id="chat-status" role="status"></p>
+        <form id="ask">
+          <label for="question" data-i18n="chat.question">Your question</label>
+          <div class="ask-row">
+            <input
+              id="question"
+              type="text"
+              maxlength="1000"
+              autocomplete="off"
+              required
+              placeholder="Which month had the most sales?"
+              data-i18n-placeholder="chat.placeholder"
+            />
+            <button class="button primary" type="submit" data-i18n="chat.send">Ask</button>
+          </div>
+        </form>
       </section>
     </main>
   </body>

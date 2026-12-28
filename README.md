@@ -2,16 +2,20 @@
 
 An agent that answers questions about your CSV files. The idea: you upload a file, ask "Which month had the most sales?", and get the number, a chart, and the calculation behind it.
 
-> Work in progress. So far you can upload a CSV, or try the sample one, and see its columns, their types and the first rows.
+> Work in progress. So far you can upload a CSV, or try the sample one, and ask questions about it.
 
 ## Run it locally
 
-You need Node.js 22 or later.
+You need Node.js 22.9 or later.
 
 ```bash
 npm install
 npm run dev
 ```
+
+The agent uses the [Claude API](https://platform.claude.com/), which is paid. Copy `.env.example` to `.env` and put your API key there, or sign in with `ant auth login` ([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)). Git ignores `.env`. Without a key everything works except the answers.
+
+It uses Claude Haiku 5.5, the cheapest model. To try a more capable one, set `CLAUDE_MODEL` in `.env`, for example to `claude-sonnet-5-6`.
 
 Open <http://localhost:3000>. To use another port, set the `PORT` variable.
 
@@ -27,7 +31,11 @@ npm test
 - Separated by commas, semicolons, tabs or `|`
 - Numbers written as `1,234.56` or `1.234,56`, with or without a currency symbol
 
-Files are read in memory to answer each request and are never stored.
+This app reads files in memory to answer each request and never stores them. To answer a question, it sends Claude the conversation, the column names, the first three rows and the results of the calculations, not the whole file.
+
+## How the agent works
+
+`src/agent.js` gives Claude the question, a description of the file and one tool, `query_data`. Claude decides which queries to run, reads the results, corrects itself if a query fails, and writes the answer in the language selected on the page. The page shows the queries behind each answer.
 
 ## Calculations
 
@@ -65,6 +73,6 @@ The tests fail if a language is missing any text.
 
 - [x] Upload and read a CSV
 - [x] Calculation tools: filter, group and sum
-- [ ] Chat with the agent, answering in the selected language
+- [x] Chat with the agent, answering in the selected language
 - [ ] Charts
 - [ ] Deployment

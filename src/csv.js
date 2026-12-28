@@ -1,6 +1,9 @@
 import { parse } from 'csv-parse/sync';
 import { detectType } from './column-types.js';
 
+// Keeps what the agent has to read, and what it costs, within reason.
+const maxColumns = 200;
+const maxNameLength = 100;
 const delimiters = [',', ';', '\t', '|'];
 
 // `code` is what the API returns; `details` fills in the translated message.
@@ -20,6 +23,7 @@ export function parseCsv(buffer) {
   const delimiter = detectDelimiter(text);
   const [header, ...rows] = readRecords(text, delimiter);
   if (rows.length === 0) throw new CsvError('no_rows');
+  if (header.length > maxColumns) throw new CsvError('too_many_columns', { max: maxColumns });
 
   const columns = uniqueNames(header).map((name, index) => ({
     name,
@@ -65,7 +69,7 @@ function readRecords(text, delimiter) {
 function uniqueNames(header) {
   const used = new Set();
   return header.map((original, index) => {
-    const base = original || `Column ${index + 1}`;
+    const base = original.slice(0, maxNameLength) || `Column ${index + 1}`;
     let name = base;
     for (let n = 2; used.has(name); n++) name = `${base} (${n})`;
     used.add(name);
