@@ -12,6 +12,8 @@
   "type.date": "Fecha",
   "type.text": "Texto",
   "error.file_empty": "Este archivo está vacío. Elige uno con datos.",
+  "error.too_many_questions": "Hiciste muchas preguntas en poco tiempo. Inténtalo en unos minutos.",
+  "error.daily_limit": "Esta demo llegó a su límite de preguntas por hoy. Inténtalo mañana.",
   "error.file_too_large": "Este archivo pesa más de 5 MB. Elige uno más chico.",
   "error.not_a_csv": "Esto no parece un archivo CSV. Si es una planilla, expórtala primero como CSV.",
   "error.no_rows": "El archivo necesita un encabezado y al menos una fila de datos.",

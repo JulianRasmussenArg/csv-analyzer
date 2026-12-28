@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { languages } from '../public/i18n.js';
 import { AgentError, askAgent, createClient } from './agent.js';
 import { CsvError, parseCsv } from './csv.js';
+import { createQuestionLimits } from './limits.js';
 
 const publicDir = fileURLToPath(new URL('../public', import.meta.url));
 const previewRows = 10;
@@ -11,8 +12,10 @@ const maxQuestionLength = 1000;
 const maxAnswerLength = 5000;
 const maxHistory = 6;
 
-export function createApp({ client = createClient() } = {}) {
+export function createApp({ client = createClient(), trustedProxies = 0, limits } = {}) {
   const app = express();
+  // How many proxies are in front of the app, so that req.ip is the visitor and not a proxy.
+  app.set('trust proxy', trustedProxies);
 
   app.use(
     helmet({
@@ -36,7 +39,8 @@ export function createApp({ client = createClient() } = {}) {
   });
 
   // Takes a form with the CSV, the question and the conversation so far, so nothing has to be stored.
-  app.post('/api/ask', express.raw({ type: 'multipart/form-data', limit: '6mb' }), async (req, res) => {
+  const readForm = express.raw({ type: 'multipart/form-data', limit: '6mb' });
+  app.post('/api/ask', createQuestionLimits(limits), readForm, async (req, res) => {
     const { file, question, history, language } = await readQuestion(req);
     const table = parseCsv(file);
 
