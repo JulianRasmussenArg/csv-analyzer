@@ -47,8 +47,10 @@ export async function setLanguage(language) {
   for (const element of document.querySelectorAll('[data-i18n]')) {
     element.textContent = t(element.dataset.i18n, paramsByElement.get(element));
   }
-  for (const element of document.querySelectorAll('[data-i18n-content]')) {
-    element.setAttribute('content', t(element.dataset.i18nContent));
+  for (const attribute of ['content', 'placeholder']) {
+    for (const element of document.querySelectorAll(`[data-i18n-${attribute}]`)) {
+      element.setAttribute(attribute, t(element.getAttribute(`data-i18n-${attribute}`)));
+    }
   }
 }
 

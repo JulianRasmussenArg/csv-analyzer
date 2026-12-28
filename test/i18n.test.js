@@ -39,4 +39,7 @@ test('the text in index.html matches the default language', async () => {
   const texts = [...html.matchAll(/data-i18n="([^"]+)"[^>]*>([^<]*)</g)];
   assert.ok(texts.length > 0);
   for (const [, key, text] of texts) assert.equal(text, locale[key], key);
+
+  const placeholder = /placeholder="([^"]+)"\s+data-i18n-placeholder="([^"]+)"/.exec(html);
+  assert.equal(placeholder[1], locale[placeholder[2]]);
 });

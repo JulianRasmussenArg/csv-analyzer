@@ -1,4 +1,6 @@
+import { startChat, stopChat } from './chat.js';
 import { hasText, languages, savedLanguage, saveLanguage, setLanguage, setText } from './i18n.js';
+import { fillTable } from './table.js';
 
 const maxFileSize = 5 * 1024 * 1024;
 
@@ -49,11 +51,14 @@ function setBusy(busy) {
 // `getFile` returns the CSV as a File or Blob.
 async function loadCsv(name, getFile) {
   preview.hidden = true;
+  stopChat();
   setBusy(true);
   showStatus('upload.loading', { file: name });
   try {
-    const file = await getFile();
-    if (file.size > maxFileSize) return showError('file_too_large');
+    const source = await getFile();
+    if (source.size > maxFileSize) return showError('file_too_large');
+    // Keeps a copy, because the browser can't read a file again once it changes on disk.
+    const file = new Blob([await source.arrayBuffer()], { type: 'text/csv' });
 
     const response = await fetch('/api/csv/preview', {
       method: 'POST',
@@ -64,6 +69,7 @@ async function loadCsv(name, getFile) {
     if (!response.ok) return showError(result.error, result.details);
 
     showPreview(name, result);
+    startChat(file);
     clearStatus();
   } catch (error) {
     console.error('Could not load the CSV:', error);
@@ -80,30 +86,7 @@ function showPreview(file, { columns, rowCount, preview: rows }) {
     columns: columns.length,
   });
 
-  const cell = (tag, index, ...content) => {
-    const element = document.createElement(tag);
-    element.classList.toggle('number', columns[index].type === 'number');
-    element.append(...content);
-    return element;
-  };
-
-  document.querySelector('#columns').replaceChildren(
-    ...columns.map(({ name, type }, index) => {
-      const typeLabel = document.createElement('span');
-      setText(typeLabel, `type.${type}`);
-      const header = cell('th', index, name, typeLabel);
-      header.scope = 'col';
-      return header;
-    }),
-  );
-  document.querySelector('#rows').replaceChildren(
-    ...rows.map((values) => {
-      const row = document.createElement('tr');
-      row.append(...values.map((value, index) => cell('td', index, value)));
-      return row;
-    }),
-  );
-
+  fillTable(document.querySelector('#preview-table'), columns, rows);
   previewNote.hidden = rows.length === rowCount;
   setText(previewNote, 'preview.note', { shown: rows.length });
   preview.hidden = false;
