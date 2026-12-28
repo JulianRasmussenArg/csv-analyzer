@@ -84,6 +84,20 @@ test('describes the file without sending all of it', async () => {
   assert.doesNotMatch(sent, /2025-12-/);
 });
 
+test('uses the cheapest model unless another one is set', async (t) => {
+  const original = process.env.CLAUDE_MODEL;
+  t.after(() => {
+    if (original === undefined) delete process.env.CLAUDE_MODEL;
+    else process.env.CLAUDE_MODEL = original;
+  });
+  const { ask, requests } = await start(says('Hi.'));
+  delete process.env.CLAUDE_MODEL;
+  await ask();
+  process.env.CLAUDE_MODEL = 'claude-sonnet-5-6';
+  await ask();
+  assert.deepEqual(requests.map(({ model }) => model), ['claude-haiku-5-5', 'claude-sonnet-5-6']);
+});
+
 test('sends the language and the conversation so far', async () => {
   const { ask, requests } = await start(says('Hola.'));
   await ask({ language: 'es', history: JSON.stringify([{ question: 'Q1', answer: 'A1' }]) });

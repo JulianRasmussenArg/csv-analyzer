@@ -2,7 +2,8 @@ import Anthropic from '@anthropic-ai/sdk';
 import { betaTool } from '@anthropic-ai/sdk/helpers/beta/json-schema';
 import { QueryError, runQuery } from './query.js';
 
-const model = 'claude-opus-5-6';
+// The cheapest Claude model. Set CLAUDE_MODEL to try a more capable one.
+const defaultModel = 'claude-haiku-5-5';
 const maxSteps = 8;
 const maxResultLength = 20_000;
 const maxCellLength = 200;
@@ -130,13 +131,10 @@ export async function askAgent({ client, table, question, history = [], language
   try {
     message = await client.beta.messages.toolRunner(
       {
-        model,
+        model: process.env.CLAUDE_MODEL || defaultModel,
         max_tokens: 16_000,
         max_iterations: maxSteps,
         output_config: { effort: 'medium' },
-        // If the model declines a harmless question by mistake, another one answers it.
-        betas: ['server-side-fallback-2026-07-01'],
-        fallbacks: 'default',
         // Sends the whole conversation each time instead of keeping it on Anthropic's side.
         thread: false,
         cache_control: { type: 'ephemeral' },

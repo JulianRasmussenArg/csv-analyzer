@@ -15,6 +15,8 @@ npm run dev
 
 The agent uses the [Claude API](https://platform.claude.com/), which is paid. Copy `.env.example` to `.env` and put your API key there, or sign in with `ant auth login` ([ant CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)). Git ignores `.env`. Without a key everything works except the answers.
 
+It uses Claude Haiku 5.5, the cheapest model. To try a more capable one, set `CLAUDE_MODEL` in `.env`, for example to `claude-sonnet-5-6`.
+
 Open <http://localhost:3000>. To use another port, set the `PORT` variable.
 
 ## Tests
