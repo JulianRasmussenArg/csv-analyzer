@@ -1,8 +1,10 @@
 # csv-analyzer
 
-An agent that answers questions about your CSV files. The idea: you upload a file, ask "Which month had the most sales?", and get the number, a chart, and the calculation behind it.
+An agent that answers questions about your CSV files. Upload a file, ask "Which month had the most sales?", and get the number, a chart, and the calculation behind it.
 
-> Work in progress. So far you can upload a CSV, or try the sample one, and ask questions about it.
+**[Try it live](https://csv-analyzer-xs5p.onrender.com/)**. There is a sample file, so you don't need your own. The first visit can take about a minute, because the free server goes to sleep when nobody uses it.
+
+![The question "Which month had the most sales?", answered with December 2025, a total of 10,527.95 and a line chart of sales by month](docs/screenshot.png)
 
 ## Run it locally
 
@@ -87,8 +89,4 @@ The tests fail if a language is missing any text.
 
 ## Next steps
 
-- [x] Upload and read a CSV
-- [x] Calculation tools: filter, group and sum
-- [x] Chat with the agent, answering in the selected language
-- [x] Charts
-- [ ] Deployment
+See the [open issues](https://github.com/JulianRasmussenArg/csv-analyzer/issues).
