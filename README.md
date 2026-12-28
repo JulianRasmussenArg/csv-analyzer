@@ -19,6 +19,20 @@ It uses Claude Haiku 5.5, the cheapest model. To try a more capable one, set `CL
 
 Open <http://localhost:3000>. To use another port, set the `PORT` variable.
 
+## Deploy
+
+[`render.yaml`](render.yaml) sets up the backend and the page as one free [Render](https://render.com/) service. [Create it from this repository](https://render.com/deploy?repo=https://github.com/JulianRasmussenArg/csv-analyzer) and enter your `ANTHROPIC_API_KEY` when Render asks for it. After that, Render deploys every change to `main` that passes the tests.
+
+Because every question costs money, each visitor can ask 10 questions every 10 minutes, and the whole site 200 a day. Also set a spend limit in the Claude Console.
+
+| Variable | Default | What it does |
+| --- | --- | --- |
+| `ANTHROPIC_API_KEY` | | Key for the Claude API |
+| `CLAUDE_MODEL` | `claude-haiku-5-5` | Model that answers |
+| `DAILY_QUESTIONS` | `200` | Questions a day for the whole site |
+| `TRUSTED_PROXIES` | `0` | Proxies in front of the app, needed to tell visitors apart |
+| `PORT` | `3000` | Port to listen on |
+
 ## Tests
 
 ```bash
