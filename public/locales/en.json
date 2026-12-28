@@ -1,8 +1,22 @@
 {
   "app.description": "An agent that answers questions about your CSV files",
-  "app.intro": "Soon you'll be able to upload a CSV and ask it questions, like “Which month had the most sales?”",
+  "app.intro": "Upload a CSV to see what's in it. Soon you'll be able to ask it questions, like “Which month had the most sales?”",
   "language.label": "Language",
-  "status.connecting": "Connecting to the server…",
-  "status.connected": "Server connected.",
-  "status.failed": "Couldn't connect to the server. Reload the page to try again."
+  "upload.choose": "Choose a CSV file",
+  "upload.sample": "Try a sample file",
+  "upload.limits": "Up to 5 MB. Your file isn't stored.",
+  "upload.loading": "Reading {file}…",
+  "preview.title": "What's in the file",
+  "preview.summary": "{file} · Rows: {rows} · Columns: {columns}",
+  "type.number": "Number",
+  "type.date": "Date",
+  "type.text": "Text",
+  "error.file_empty": "This file is empty. Choose one with data.",
+  "error.file_too_large": "This file is larger than 5 MB. Choose a smaller one.",
+  "error.not_a_csv": "This doesn't look like a CSV file. If it's a spreadsheet, export it as CSV first.",
+  "error.no_rows": "This file needs a header and at least one row of data.",
+  "error.inconsistent_columns": "Line {line} doesn't have the same number of columns as the header. Fix it and upload the file again.",
+  "error.connection": "Couldn't connect to the server. Try again.",
+  "error.unknown": "Something went wrong while reading the file. Try again.",
+  "preview.note": "Only the first {shown} rows are shown."
 }

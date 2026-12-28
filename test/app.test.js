@@ -32,3 +32,39 @@ test('an unknown API route returns a 404 error code', async () => {
   assert.equal(response.status, 404);
   assert.deepEqual(await response.json(), { error: 'not_found' });
 });
+
+function preview(body) {
+  return fetch(`${baseUrl}/api/csv/preview`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/csv' },
+    body,
+  });
+}
+
+test('the sample file can be previewed', async () => {
+  const sample = await fetch(`${baseUrl}/samples/sales.csv`);
+  const response = await preview(await sample.arrayBuffer());
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  assert.equal(result.rowCount, 48);
+  assert.equal(result.preview.length, 10);
+  assert.deepEqual(result.columns.map(({ type }) => type), ['date', 'text', 'text', 'number', 'number', 'number']);
+});
+
+test('a file with errors returns a code and its details', async () => {
+  const response = await preview('a,b\n1');
+  assert.equal(response.status, 422);
+  assert.deepEqual(await response.json(), { error: 'inconsistent_columns', details: { line: 2 } });
+});
+
+test('an empty file returns an error code', async () => {
+  const response = await preview('');
+  assert.equal(response.status, 422);
+  assert.equal((await response.json()).error, 'file_empty');
+});
+
+test('a file over the limit returns an error code', async () => {
+  const response = await preview('a'.repeat(5 * 1024 * 1024 + 1));
+  assert.equal(response.status, 413);
+  assert.deepEqual(await response.json(), { error: 'file_too_large' });
+});

@@ -1,0 +1,49 @@
+date,product,region,units,unit_price,total
+2025-01-05,Notebook,North,48,4.50,216.00
+2025-01-21,Backpack,South,52,39.90,2074.80
+2025-01-03,Desk lamp,East,34,24.00,816.00
+2025-01-04,Water bottle,West,59,15.25,899.75
+2025-02-19,Notebook,South,47,4.50,211.50
+2025-02-17,Backpack,East,32,39.90,1276.80
+2025-02-02,Desk lamp,West,40,24.00,960.00
+2025-02-14,Water bottle,North,34,15.25,518.50
+2025-03-03,Notebook,East,63,4.50,283.50
+2025-03-03,Backpack,West,52,39.90,2074.80
+2025-03-14,Desk lamp,North,71,24.00,1704.00
+2025-03-27,Water bottle,South,41,15.25,625.25
+2025-04-04,Notebook,West,76,4.50,342.00
+2025-04-21,Backpack,North,54,39.90,2154.60
+2025-04-19,Desk lamp,South,80,24.00,1920.00
+2025-04-19,Water bottle,East,43,15.25,655.75
+2025-05-13,Notebook,North,81,4.50,364.50
+2025-05-08,Backpack,South,45,39.90,1795.50
+2025-05-18,Desk lamp,East,44,24.00,1056.00
+2025-05-10,Water bottle,West,50,15.25,762.50
+2025-06-05,Notebook,South,59,4.50,265.50
+2025-06-04,Backpack,East,67,39.90,2673.30
+2025-06-10,Desk lamp,West,68,24.00,1632.00
+2025-06-27,Water bottle,North,68,15.25,1037.00
+2025-07-06,Notebook,East,71,4.50,319.50
+2025-07-19,Backpack,West,39,39.90,1556.10
+2025-07-21,Desk lamp,North,65,24.00,1560.00
+2025-07-12,Water bottle,South,44,15.25,671.00
+2025-08-18,Notebook,West,51,4.50,229.50
+2025-08-03,Backpack,North,94,39.90,3750.60
+2025-08-02,Desk lamp,South,84,24.00,2016.00
+2025-08-07,Water bottle,East,87,15.25,1326.75
+2025-09-22,Notebook,North,92,4.50,414.00
+2025-09-14,Backpack,South,96,39.90,3830.40
+2025-09-11,Desk lamp,East,116,24.00,2784.00
+2025-09-19,Water bottle,West,90,15.25,1372.50
+2025-10-12,Notebook,South,79,4.50,355.50
+2025-10-08,Backpack,East,68,39.90,2713.20
+2025-10-06,Desk lamp,West,103,24.00,2472.00
+2025-10-25,Water bottle,North,97,15.25,1479.25
+2025-11-03,Notebook,East,82,4.50,369.00
+2025-11-10,Backpack,West,114,39.90,4548.60
+2025-11-16,Desk lamp,North,110,24.00,2640.00
+2025-11-24,Water bottle,South,92,15.25,1403.00
+2025-12-10,Notebook,West,129,4.50,580.50
+2025-12-03,Backpack,North,148,39.90,5905.20
+2025-12-17,Desk lamp,South,89,24.00,2136.00
+2025-12-06,Water bottle,East,125,15.25,1906.25
