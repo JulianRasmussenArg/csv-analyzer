@@ -1,5 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { betaTool } from '@anthropic-ai/sdk/helpers/beta/json-schema';
+import { createChart } from './chart.js';
 import { QueryError, runQuery } from './query.js';
 
 // The cheapest Claude model. Set CLAUDE_MODEL to try a more capable one.
@@ -13,6 +14,7 @@ const shownRows = 10;
 const instructions = `You answer questions about one CSV file that the user uploaded.
 
 - Get every number from the query_data tool. Never do the math yourself or estimate, because people rely on these answers. If you need a total and a breakdown, run a query for each.
+- When a question is about a trend or a comparison, group by that one column, because the page draws a chart from it.
 - If the file can't answer the question, say so and say what the file does have.
 - If the question can be read in more than one way, pick the most likely reading and mention it.
 - If the answer depends on dates whose day and month order is ambiguous, say how you read them.
@@ -111,10 +113,11 @@ export function createClient() {
  * Answers a question about a parsed CSV.
  *
  * `history` has the earlier questions and answers, as [{ question, answer }].
- * Returns the answer and the queries it is based on, as `steps`.
+ * Returns the answer, the queries it is based on, as `steps`, and the data for a chart, if there is any.
  */
 export async function askAgent({ client, table, question, history = [], language, signal }) {
   const steps = [];
+  let chart = null;
   const queryData = betaTool({
     name: 'query_data',
     description:
@@ -123,6 +126,8 @@ export async function askAgent({ client, table, question, history = [], language
     run: (query) => {
       const result = runForAgent(table, query);
       steps.push({ query, ...result, rows: result.rows.slice(0, shownRows) });
+      // The last query that can be drawn is the closest to the answer.
+      chart = createChart(table, query) ?? chart;
       return JSON.stringify(result);
     },
   });
@@ -168,7 +173,7 @@ export async function askAgent({ client, table, question, history = [], language
     .join('')
     .trim();
   if (message.stop_reason !== 'end_turn' || !answer) throw new AgentError('agent_no_answer');
-  return { answer, steps };
+  return { answer, steps, chart };
 }
 
 // Error messages go back to the model, which can then fix its query.
