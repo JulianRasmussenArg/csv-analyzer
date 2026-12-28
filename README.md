@@ -29,6 +29,21 @@ npm test
 
 Files are read in memory to answer each request and are never stored.
 
+## Calculations
+
+`src/query.js` does the math, so the agent never has to: it filters rows, groups them (dates also by year, quarter, month or day), and works out counts, sums, averages, minimums and maximums. For example, this finds the month with the most sales:
+
+```js
+runQuery(parseCsv(file), {
+  groupBy: [{ column: 'date', by: 'month' }],
+  metrics: [{ op: 'sum', column: 'total' }],
+  sort: { by: 'sum(total)', direction: 'desc' },
+  limit: 1,
+});
+```
+
+Dates such as `1/2/2025` are read with the day first, unless another date in the column shows that the month comes first.
+
 ## Structure
 
 - `src/`: Express backend, which also serves the page
@@ -49,7 +64,7 @@ The tests fail if a language is missing any text.
 ## Next steps
 
 - [x] Upload and read a CSV
-- [ ] Calculation tools: filter, group and sum
+- [x] Calculation tools: filter, group and sum
 - [ ] Chat with the agent, answering in the selected language
 - [ ] Charts
 - [ ] Deployment
