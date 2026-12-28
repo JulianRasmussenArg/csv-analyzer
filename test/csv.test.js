@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { detectType, parseValue } from '../src/column-types.js';
 import { parseCsv } from '../src/csv.js';
+import { runQuery } from '../src/query.js';
 
 const parse = (text) => parseCsv(Buffer.from(text));
 const names = (csv) => csv.columns.map((column) => column.name);
@@ -75,7 +76,13 @@ test('detects column types', () => {
     [['31/12/2025', '12/31/2025'], { type: 'text' }],
     [['$5', '€5'], { type: 'text' }],
     [['2025-02-30'], { type: 'text' }],
-    [['1', 'n/a'], { type: 'text' }],
+    [['1', 'n/a', 'NA', '-'], { type: 'number', decimal: '.' }],
+    [['2025-01-31', 'NULL'], { type: 'date' }],
+    [['NA', 'NA'], { type: 'text' }],
+    [['1', 'unknown'], { type: 'text' }],
+    [['202511', '202512', '202601'], { type: 'date' }],
+    [['202511', '202512'], { type: 'number', decimal: '.' }],
+    [['202511', '202512', '202513'], { type: 'number', decimal: '.' }],
     [['', ''], { type: 'text' }],
   ];
   for (const [values, expected] of cases) assert.deepEqual(detectType(values), expected, values.join(' '));
@@ -90,7 +97,31 @@ test('turns cells into values', () => {
     ['1/2/2025', { type: 'date', dayFirst: true }, '2025-02-01'],
     ['1/2/2025', { type: 'date', dayFirst: false }, '2025-01-02'],
     ['2025-01-31 10:00', { type: 'date' }, '2025-01-31T10:00'],
+    ['202512', { type: 'date' }, '2025-12'],
+    ['NA', { type: 'number', decimal: ',' }, null],
+    ['n/a', { type: 'date' }, null],
+    ['NA', { type: 'text' }, 'NA'],
     ['00123', { type: 'text' }, '00123'],
   ];
   for (const [value, column, expected] of cases) assert.equal(parseValue(value, column), expected, value);
+});
+
+// The layout of the consumer price index file from INDEC, Argentina's statistics office. The numbers are made up.
+test('reads official statistics', () => {
+  const file = [
+    'Descripcion;Periodo;Indice_IPC;v_m_IPC;Region',
+    'Educación;202501;100;NA;Nacional',
+    'Educación;202502;102,5;2,5;Nacional',
+    'Educación;202503;1101,2345;-0,4;Nacional',
+  ].join('\r\n');
+  const table = parseCsv(Buffer.from(file, 'latin1'));
+  assert.deepEqual(table.columns.map(({ type }) => type), ['text', 'date', 'number', 'number', 'text']);
+  assert.deepEqual(
+    runQuery(table, {
+      filters: [{ column: 'Periodo', op: 'gte', value: '2025-01' }],
+      groupBy: [{ column: 'Periodo', by: 'month' }],
+      metrics: [{ op: 'sum', column: 'v_m_IPC' }],
+    }).rows,
+    [['2025-01', null], ['2025-02', 2.5], ['2025-03', -0.4]],
+  );
 });

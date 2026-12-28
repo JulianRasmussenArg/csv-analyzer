@@ -6,14 +6,25 @@ const leadingZero = /^-?0\d/;
 
 const isoDate = /^(\d{4})-(\d{2})(?:-(\d{2})(?:[T ]\d{2}:\d{2}.*)?)?$/;
 const slashDate = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/;
+// Months such as 202512, which are common in official statistics.
+const compactMonth = /^((?:19|20)\d{2})(0[1-9]|1[0-2])$/;
+// Fewer different values than this could be ordinary numbers that happen to look like months.
+const minCompactMonths = 3;
+
+// How data exports write a missing value.
+const missing = /^(?:n\/?a|#n\/a|nan|null|-)$/i;
 
 // Returns { type } plus what is needed to read its values: `decimal` for numbers,
 // and `dayFirst` for dates such as 31/12/2025. `ambiguous` means that every date
 // could also be read with the month first.
-// A column only gets a type if every non-empty value fits it.
+// A column only gets a type if every value that isn't empty or missing fits it.
 export function detectType(values, { decimalCommaLikely = false } = {}) {
-  const filled = values.filter((value) => value !== '');
+  const filled = values.filter((value) => value !== '' && !missing.test(value));
   if (filled.length === 0) return { type: 'text' };
+
+  if (filled.every((value) => compactMonth.test(value)) && new Set(filled).size >= minCompactMonths) {
+    return { type: 'date' };
+  }
 
   if (!filled.some((value) => leadingZero.test(value)) && !mixesCurrencies(filled)) {
     const dot = filled.every((value) => dotDecimal.test(value));
@@ -35,8 +46,9 @@ export function detectType(values, { decimalCommaLikely = false } = {}) {
 }
 
 // Turns a cell into a number, an ISO date string or text; empty cells become null.
+// Text keeps values such as NA, which could be a real code.
 export function parseValue(value, { type, decimal, dayFirst }) {
-  if (value === '') return null;
+  if (value === '' || (type !== 'text' && missing.test(value))) return null;
   if (type === 'number') {
     const digits = value.replace(decimal === ',' ? /[^\d,-]/g : /[^\d.-]/g, '');
     return Number(digits.replace(',', '.'));
@@ -52,6 +64,8 @@ function mixesCurrencies(values) {
 
 // Returns null if the date does not exist.
 function toIsoDate(value, dayFirst) {
+  const compact = compactMonth.exec(value);
+  if (compact) return `${compact[1]}-${compact[2]}`;
   const iso = isoDate.exec(value);
   if (iso) {
     const [, year, month, day = '01'] = iso;
