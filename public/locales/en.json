@@ -32,5 +32,6 @@
   "error.agent_busy": "There are too many questions right now. Try again in a minute.",
   "error.agent_unavailable": "The agent isn't available right now. Try again later.",
   "error.agent_declined": "The agent can't answer that question. Try asking it another way.",
-  "error.agent_no_answer": "The agent couldn't reach an answer. Try a more specific question."
+  "error.agent_no_answer": "The agent couldn't reach an answer. Try a more specific question.",
+  "chart.title": "{value} by {group}"
 }

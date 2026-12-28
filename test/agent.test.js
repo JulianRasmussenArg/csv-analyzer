@@ -56,7 +56,8 @@ const toolResult = (request) => request.messages.at(-1).content[0];
 
 test('runs the queries the model asks for and returns them with the answer', async () => {
   const { ask, requests } = await start(queries(bestMonth), says('December 2025.'));
-  assert.deepEqual(await ask(), {
+  const { chart, ...response } = await ask();
+  assert.deepEqual(response, {
     status: 200,
     answer: 'December 2025.',
     steps: [
@@ -72,6 +73,14 @@ test('runs the queries the model asks for and returns them with the answer', asy
   assert.deepEqual(JSON.parse(toolResult(requests[1]).content[0]?.text ?? toolResult(requests[1]).content).rows, [
     ['2025-12', 10527.95],
   ]);
+});
+
+test('adds chart data with every group, even if the query only asks for the first', async () => {
+  const { ask } = await start(queries(bestMonth), says('December.'));
+  const { chart } = await ask();
+  assert.equal(chart.type, 'line');
+  assert.equal(chart.points.length, 12);
+  assert.deepEqual(chart.points.at(-1), ['2025-12', 10527.95]);
 });
 
 test('describes the file without sending all of it', async () => {
