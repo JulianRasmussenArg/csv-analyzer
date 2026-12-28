@@ -35,7 +35,7 @@ This app reads files in memory to answer each request and never stores them. To 
 
 ## How the agent works
 
-`src/agent.js` gives Claude the question, a description of the file and one tool, `query_data`. Claude decides which queries to run, reads the results, corrects itself if a query fails, and writes the answer in the language selected on the page. The page shows the queries behind each answer.
+`src/agent.js` gives Claude the question, a description of the file and one tool, `query_data`. Claude decides which queries to run, reads the results, corrects itself if a query fails, and writes the answer in the language selected on the page. The page shows the queries behind each answer, and draws a chart when a query groups the data by one column: a line for dates, bars for everything else.
 
 ## Calculations
 
@@ -74,5 +74,5 @@ The tests fail if a language is missing any text.
 - [x] Upload and read a CSV
 - [x] Calculation tools: filter, group and sum
 - [x] Chat with the agent, answering in the selected language
-- [ ] Charts
+- [x] Charts
 - [ ] Deployment
