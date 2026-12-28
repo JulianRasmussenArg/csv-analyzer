@@ -32,5 +32,6 @@
   "error.agent_busy": "Hay demasiadas preguntas en este momento. Inténtalo en un minuto.",
   "error.agent_unavailable": "El agente no está disponible en este momento. Inténtalo más tarde.",
   "error.agent_declined": "El agente no puede responder esa pregunta. Prueba con otra forma de preguntarlo.",
-  "error.agent_no_answer": "El agente no pudo llegar a una respuesta. Prueba con una pregunta más específica."
+  "error.agent_no_answer": "El agente no pudo llegar a una respuesta. Prueba con una pregunta más específica.",
+  "chart.title": "{value} por {group}"
 }

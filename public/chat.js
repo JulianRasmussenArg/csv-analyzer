@@ -1,3 +1,4 @@
+import { createChart } from './chart.js';
 import { hasText, setText } from './i18n.js';
 import { fillTable } from './table.js';
 
@@ -57,7 +58,7 @@ form.addEventListener('submit', async (event) => {
   } else {
     showStatus();
     history.push({ question, answer: result.answer });
-    addMessage('chat.agent', result.answer, result.steps);
+    addMessage('chat.agent', result.answer, result);
   }
   questionInput.focus();
 });
@@ -90,13 +91,14 @@ function showStatus(key, isError = false) {
   status.textContent = '';
 }
 
-function addMessage(labelKey, text, steps = []) {
+function addMessage(labelKey, text, { steps = [], chart } = {}) {
   const message = document.createElement('li');
   const label = document.createElement('strong');
   setText(label, labelKey);
   const content = document.createElement('p');
   content.textContent = text;
   message.append(label, content);
+  if (chart) message.append(createChart(chart));
   if (steps.length) message.append(describeSteps(steps));
   messages.append(message);
   return message;

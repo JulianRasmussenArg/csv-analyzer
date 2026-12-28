@@ -52,6 +52,7 @@ export async function setLanguage(language) {
       element.setAttribute(attribute, t(element.getAttribute(`data-i18n-${attribute}`)));
     }
   }
+  document.dispatchEvent(new Event('languagechange'));
 }
 
 export function savedLanguage() {
