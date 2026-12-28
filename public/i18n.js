@@ -10,14 +10,28 @@ const storageKey = 'language';
 let messages = {};
 let latestRequest = 0;
 
-export function t(key) {
-  return messages[key] ?? key;
+const paramsByElement = new WeakMap();
+
+export function hasText(key) {
+  return Object.hasOwn(messages, key);
+}
+
+// Replaces {name} in the text with params.name, writing numbers the way the language does.
+export function t(key, params = {}) {
+  const text = messages[key] ?? key;
+  return text.replace(/\{(\w+)\}/g, (placeholder, name) => {
+    const value = params[name] ?? placeholder;
+    return typeof value === 'number'
+      ? value.toLocaleString(document.documentElement.lang)
+      : value;
+  });
 }
 
 // Sets an element's text so that it follows later language changes.
-export function setText(element, key) {
+export function setText(element, key, params) {
   element.dataset.i18n = key;
-  if (key in messages) element.textContent = messages[key];
+  paramsByElement.set(element, params);
+  element.textContent = t(key, params);
 }
 
 export async function setLanguage(language) {
@@ -31,7 +45,7 @@ export async function setLanguage(language) {
   messages = loaded;
   document.documentElement.lang = language;
   for (const element of document.querySelectorAll('[data-i18n]')) {
-    element.textContent = t(element.dataset.i18n);
+    element.textContent = t(element.dataset.i18n, paramsByElement.get(element));
   }
   for (const element of document.querySelectorAll('[data-i18n-content]')) {
     element.setAttribute('content', t(element.dataset.i18nContent));

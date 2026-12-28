@@ -23,6 +23,16 @@ test('every locale has the same keys, with no empty text', async () => {
   }
 });
 
+test('every translation uses the same placeholders', async () => {
+  const placeholders = (text) => (text.match(/\{\w+\}/g) ?? []).sort();
+  const expected = await readLocale(defaultLanguage);
+  for (const code of Object.keys(languages)) {
+    for (const [key, text] of Object.entries(await readLocale(code))) {
+      assert.deepEqual(placeholders(text), placeholders(expected[key]), `${code}: ${key}`);
+    }
+  }
+});
+
 test('the text in index.html matches the default language', async () => {
   const html = await readFile(new URL('index.html', publicDir), 'utf8');
   const locale = await readLocale(defaultLanguage);

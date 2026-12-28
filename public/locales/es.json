@@ -1,8 +1,22 @@
 {
   "app.description": "Un agente que responde preguntas sobre tus archivos CSV",
-  "app.intro": "Pronto podrás subir un CSV y hacerle preguntas, como “¿Qué mes tuvo más ventas?”",
+  "app.intro": "Sube un CSV para ver qué contiene. Pronto podrás hacerle preguntas, como “¿Qué mes tuvo más ventas?”",
   "language.label": "Idioma",
-  "status.connecting": "Conectando con el servidor…",
-  "status.connected": "Servidor conectado.",
-  "status.failed": "No se pudo conectar con el servidor. Recarga la página para reintentar."
+  "upload.choose": "Elegir un archivo CSV",
+  "upload.sample": "Probar con un ejemplo",
+  "upload.limits": "Hasta 5 MB. Tu archivo no se guarda.",
+  "upload.loading": "Leyendo {file}…",
+  "preview.title": "Qué contiene el archivo",
+  "preview.summary": "{file} · Filas: {rows} · Columnas: {columns}",
+  "type.number": "Número",
+  "type.date": "Fecha",
+  "type.text": "Texto",
+  "error.file_empty": "Este archivo está vacío. Elige uno con datos.",
+  "error.file_too_large": "Este archivo pesa más de 5 MB. Elige uno más chico.",
+  "error.not_a_csv": "Esto no parece un archivo CSV. Si es una planilla, expórtala primero como CSV.",
+  "error.no_rows": "El archivo necesita un encabezado y al menos una fila de datos.",
+  "error.inconsistent_columns": "La línea {line} no tiene la misma cantidad de columnas que el encabezado. Corrígela y vuelve a subir el archivo.",
+  "error.connection": "No se pudo conectar con el servidor. Inténtalo de nuevo.",
+  "error.unknown": "Algo falló al leer el archivo. Inténtalo de nuevo.",
+  "preview.note": "Solo se muestran las primeras {shown} filas."
 }
