@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { detectType } from '../src/column-types.js';
+import { detectType, parseValue } from '../src/column-types.js';
 import { parseCsv } from '../src/csv.js';
 
 const parse = (text) => parseCsv(Buffer.from(text));
@@ -68,11 +68,28 @@ test('detects column types', () => {
     [['00123', '456'], { type: 'text' }],
     [['0.5', '0'], { type: 'number', decimal: '.' }],
     [['2025-01-31', '2025-01-31T10:00:00Z', '2025-02'], { type: 'date' }],
-    [['31/12/2025', '12/31/2025'], { type: 'date' }],
+    [['31/12/2025', '1/2/2025'], { type: 'date', dayFirst: true }],
+    [['12/31/2025', '1/2/2025'], { type: 'date', dayFirst: false }],
+    [['1/2/2025'], { type: 'date', dayFirst: true, ambiguous: true }],
+    [['31/12/2025', '12/31/2025'], { type: 'text' }],
+    [['$5', '€5'], { type: 'text' }],
     [['2025-02-30'], { type: 'text' }],
     [['1', 'n/a'], { type: 'text' }],
     [['', ''], { type: 'text' }],
   ];
   for (const [values, expected] of cases) assert.deepEqual(detectType(values), expected, values.join(' '));
   assert.deepEqual(detectType(['1.234'], { decimalCommaLikely: true }), { type: 'number', decimal: ',' });
+});
+
+test('turns cells into values', () => {
+  const cases = [
+    ['', { type: 'number', decimal: '.' }, null],
+    ['-$1,234.50', { type: 'number', decimal: '.' }, -1234.5],
+    ['€ 1.234.567,8', { type: 'number', decimal: ',' }, 1234567.8],
+    ['1/2/2025', { type: 'date', dayFirst: true }, '2025-02-01'],
+    ['1/2/2025', { type: 'date', dayFirst: false }, '2025-01-02'],
+    ['2025-01-31 10:00', { type: 'date' }, '2025-01-31T10:00'],
+    ['00123', { type: 'text' }, '00123'],
+  ];
+  for (const [value, column, expected] of cases) assert.equal(parseValue(value, column), expected, value);
 });
