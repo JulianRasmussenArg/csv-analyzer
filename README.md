@@ -44,6 +44,8 @@ npm test
 - Up to 5 MB, with column names in the first row
 - Separated by commas, semicolons, tabs or `|`
 - Numbers written as `1,234.56` or `1.234,56`, with or without a currency symbol
+- Dates written as `2025-12-31`, `31/12/2025` or `12/31/2025`, and months as `2025-12` or `202512`
+- Missing values left empty or written as `NA`, `N/A`, `NaN`, `null` or `-`
 
 This app reads files in memory to answer each request and never stores them. To answer a question, it sends Claude the conversation, the column names, the first three rows and the results of the calculations, not the whole file.
 
