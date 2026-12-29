@@ -10,6 +10,7 @@ const maxResultLength = 20_000;
 const maxCellLength = 200;
 const sampleRows = 3;
 const shownRows = 10;
+const busyErrors = ['rate_limit_error', 'overloaded_error'];
 
 const instructions = `You answer questions about one table of data, from a CSV or Excel file that the user uploaded.
 
@@ -106,7 +107,7 @@ export class AgentError extends Error {
 }
 
 export function createClient() {
-  return new Anthropic({ timeout: 60_000, maxRetries: 1 });
+  return new Anthropic({ timeout: 60_000, streamIdleTimeout: 60_000, maxRetries: 1 });
 }
 
 /**
@@ -114,8 +115,13 @@ export function createClient() {
  *
  * `history` has the earlier questions and answers, as [{ question, answer }].
  * Returns the answer, the queries it is based on, as `steps`, and the data for a chart, if there is any.
+ *
+ * While it works, it calls `onProgress` with:
+ * - { type: 'query', query }: a query that worked, so not one that the model has to fix
+ * - { type: 'text', text }: the next piece of the answer
+ * - { type: 'discard' }: the text so far was not the answer, because the model went on to run a query
  */
-export async function askAgent({ client, table, question, history = [], language, signal }) {
+export async function askAgent({ client, table, question, history = [], language, signal, onProgress = () => {} }) {
   const steps = [];
   let chart = null;
   const queryData = betaTool({
@@ -125,6 +131,7 @@ export async function askAgent({ client, table, question, history = [], language
     inputSchema,
     run: (query) => {
       const result = runForAgent(table, query);
+      onProgress({ type: 'query', query });
       steps.push({ query, ...result, rows: result.rows.slice(0, shownRows) });
       // The last query that can be drawn is the closest to the answer.
       chart = createChart(table, query) ?? chart;
@@ -134,9 +141,10 @@ export async function askAgent({ client, table, question, history = [], language
 
   let message;
   try {
-    message = await client.beta.messages.toolRunner(
+    const runner = client.beta.messages.toolRunner(
       {
         model: process.env.CLAUDE_MODEL || defaultModel,
+        stream: true,
         max_tokens: 16_000,
         max_iterations: maxSteps,
         output_config: { effort: 'medium' },
@@ -155,9 +163,19 @@ export async function askAgent({ client, table, question, history = [], language
       },
       { signal },
     );
+    for await (const stream of runner) {
+      let hasText = false;
+      stream.on('text', (text) => {
+        hasText = true;
+        onProgress({ type: 'text', text });
+      });
+      message = await stream.finalMessage();
+      if (hasText && message.stop_reason === 'tool_use') onProgress({ type: 'discard' });
+    }
   } catch (error) {
     if (error instanceof Anthropic.APIUserAbortError) throw error;
-    if (error instanceof Anthropic.RateLimitError || error.status === 529) {
+    // Once the answer has started, errors have a type but no status.
+    if (error.status === 429 || error.status === 529 || busyErrors.includes(error.type)) {
       throw new AgentError('agent_busy', { cause: error });
     }
     if (error instanceof Anthropic.AnthropicError) {

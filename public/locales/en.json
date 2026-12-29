@@ -30,6 +30,7 @@
   "chat.placeholder": "Which month had the most sales?",
   "chat.send": "Ask",
   "chat.thinking": "Working on it…",
+  "chat.running": "Running {query}",
   "chat.you": "You asked",
   "chat.agent": "Answer",
   "chat.steps": "How it was calculated",

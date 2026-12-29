@@ -40,19 +40,46 @@ export function createApp({ client = createClient(), trustedProxies = 0, limits 
   });
 
   // Takes a form with the file, the question and the conversation so far, so nothing has to be stored.
+  // Answers with one JSON event per line: the progress that askAgent reports, then 'done' or 'error'.
+  // A failure before the first event gets a normal error response instead.
   const readForm = express.raw({ type: 'multipart/form-data', limit: '6mb' });
   app.post('/api/ask', createQuestionLimits(limits), readForm, async (req, res) => {
     const { file, question, history, language } = await readQuestion(req);
 
     const abort = new AbortController();
     res.on('close', () => abort.abort());
+    const send = (event) => {
+      if (abort.signal.aborted) return;
+      if (!res.headersSent) {
+        res.set({
+          'Content-Type': 'application/x-ndjson; charset=utf-8',
+          // Keep proxies from holding the answer back until it is complete.
+          'Cache-Control': 'no-store, no-transform',
+          'X-Accel-Buffering': 'no',
+        });
+      }
+      res.write(`${JSON.stringify(event)}\n`);
+    };
     try {
       const table = await readFile(file);
       abort.signal.throwIfAborted();
-      res.json(await askAgent({ client, table, question, history, language, signal: abort.signal }));
+      const result = await askAgent({
+        client,
+        table,
+        question,
+        history,
+        language,
+        signal: abort.signal,
+        onProgress: send,
+      });
+      send({ type: 'done', ...result });
+      res.end();
     } catch (error) {
       // Nobody is waiting for the answer anymore.
-      if (!abort.signal.aborted) throw error;
+      if (abort.signal.aborted) return;
+      if (!res.headersSent) throw error;
+      send({ type: 'error', ...describeError(error).body });
+      res.end();
     }
   });
 
@@ -63,28 +90,30 @@ export function createApp({ client = createClient(), trustedProxies = 0, limits 
 
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
-    if (error instanceof FileError) {
-      return res.status(422).json({ error: error.code, details: error.details });
-    }
-    if (error instanceof BadRequest) return res.status(400).json({ error: 'bad_request' });
-    if (error instanceof AgentError) {
-      console.error(`${error.code}:`, error.cause?.message ?? 'no details');
-      return res.status(503).json({ error: error.code });
-    }
-    if (error.type === 'entity.too.large') {
-      return res.status(413).json({ error: 'file_too_large' });
-    }
-    if (error.status >= 400 && error.status < 500) {
-      return res.status(error.status).json({ error: 'bad_request' });
-    }
-    console.error(error);
-    res.status(500).json({ error: 'internal_error' });
+    const { status, body } = describeError(error);
+    res.status(status).json(body);
   });
 
   return app;
 }
 
 class BadRequest extends Error {}
+
+// Turns an error into the response the page gets, and logs the ones that need a look.
+function describeError(error) {
+  if (error instanceof FileError) {
+    return { status: 422, body: { error: error.code, details: error.details } };
+  }
+  if (error instanceof BadRequest) return { status: 400, body: { error: 'bad_request' } };
+  if (error instanceof AgentError) {
+    console.error(`${error.code}:`, error.cause?.message ?? 'no details');
+    return { status: 503, body: { error: error.code } };
+  }
+  if (error.type === 'entity.too.large') return { status: 413, body: { error: 'file_too_large' } };
+  if (error.status >= 400 && error.status < 500) return { status: error.status, body: { error: 'bad_request' } };
+  console.error(error);
+  return { status: 500, body: { error: 'internal_error' } };
+}
 
 async function readQuestion(req) {
   let form;
