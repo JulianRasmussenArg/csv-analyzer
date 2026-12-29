@@ -55,6 +55,10 @@ This app reads files in memory to answer each request and never stores them. To 
 
 A small `.xlsx` file can expand to a huge one, so `src/excel.js` reads each one in a separate process with limited memory and time.
 
+## Job applications
+
+The "Job applications" section is a board with one column per stage: sent, in progress, interview, offer and rejected. For now it shows made-up data from `public/samples/applications.json`. The next steps are an agent that reads the news from emails and a read-only Gmail connection.
+
 ## How the agent works
 
 `src/agent.js` gives Claude the question, a description of the file and one tool, `query_data`. Claude decides which queries to run, reads the results, corrects itself if a query fails, and writes the answer in the language selected on the page. The page shows each query as it runs and the answer as it is written. When the answer is complete, it adds the queries behind it, and draws a chart when a query groups the data by one column: a line for dates, bars for everything else.
@@ -78,7 +82,7 @@ Dates such as `1/2/2025` are read with the day first, unless another date in the
 
 - `src/`: Express backend, which also serves the page
 - `public/`: frontend in HTML, CSS and JavaScript, with no build step
-- `public/samples/`: sample CSV, with made-up data
+- `public/samples/`: sample data, all made up
 - `public/locales/`: interface text, one file per language
 - `test/`: tests that use the Node.js test runner
 

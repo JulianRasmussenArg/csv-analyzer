@@ -40,5 +40,18 @@
   "error.agent_unavailable": "The agent isn't available right now. Try again later.",
   "error.agent_declined": "The agent can't answer that question. Try asking it another way.",
   "error.agent_no_answer": "The agent couldn't reach an answer. Try a more specific question.",
-  "chart.title": "{value} by {group}"
+  "chart.title": "{value} by {group}",
+  "nav.label": "Sections",
+  "nav.files": "File analyst",
+  "nav.applications": "Job applications",
+  "board.title": "Job applications",
+  "board.intro": "Follow each application from the day you send it to the final answer.",
+  "board.sample": "This is a demo with made-up companies. It doesn't read any email yet.",
+  "board.empty": "None",
+  "board.error": "Couldn't load the applications. Reload the page to try again.",
+  "stage.sent": "Sent",
+  "stage.in_progress": "In progress",
+  "stage.interview": "Interview",
+  "stage.offer": "Offer",
+  "stage.rejected": "Rejected"
 }
