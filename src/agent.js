@@ -11,7 +11,7 @@ const maxCellLength = 200;
 const sampleRows = 3;
 const shownRows = 10;
 
-const instructions = `You answer questions about one CSV file that the user uploaded.
+const instructions = `You answer questions about one table of data, from a CSV or Excel file that the user uploaded.
 
 - Get every number from the query_data tool. Never do the math yourself or estimate, because people rely on these answers. If you need a total and a breakdown, run a query for each.
 - When a question is about a trend or a comparison, group by that one column, because the page draws a chart from it.
@@ -97,7 +97,7 @@ const inputSchema = {
   },
 };
 
-// `code` is what the API returns, as with CsvError.
+// `code` is what the API returns, as with FileError.
 export class AgentError extends Error {
   constructor(code, options) {
     super(code, options);
@@ -110,7 +110,7 @@ export function createClient() {
 }
 
 /**
- * Answers a question about a parsed CSV.
+ * Answers a question about a parsed file.
  *
  * `history` has the earlier questions and answers, as [{ question, answer }].
  * Returns the answer, the queries it is based on, as `steps`, and the data for a chart, if there is any.
@@ -121,7 +121,7 @@ export async function askAgent({ client, table, question, history = [], language
   const queryData = betaTool({
     name: 'query_data',
     description:
-      'Filters, groups, calculates and sorts the rows of the CSV file. With no groupBy and no metrics, it returns the matching rows themselves. Result columns are named after the query, such as "month(date)" and "sum(total)". The result also has totalRows, the number of result rows before the limit, and matchingRows, the number of file rows that passed the filters.',
+      'Filters, groups, calculates and sorts the rows of the file. With no groupBy and no metrics, it returns the matching rows themselves. Result columns are named after the query, such as "month(date)" and "sum(total)". The result also has totalRows, the number of result rows before the limit, and matchingRows, the number of file rows that passed the filters.',
     inputSchema,
     run: (query) => {
       const result = runForAgent(table, query);
@@ -193,14 +193,15 @@ function runForAgent(table, query) {
   return { ...result, rows };
 }
 
-function describe({ columns, rows }) {
+function describe({ columns, rows, sheet }) {
   const list = columns.map(({ name, type, ambiguous }) => ({
     name,
     type,
     ...(ambiguous && { note: 'day and month order is ambiguous; read with the day first' }),
   }));
   const sample = rows.slice(0, sampleRows).map((row) => row.map(shorten));
-  return `The file has ${rows.length} rows. Its columns: ${JSON.stringify(list)}\nIts first rows, as written: ${JSON.stringify(sample)}`;
+  const source = sheet === undefined ? 'The file' : `The Excel sheet ${JSON.stringify(sheet)}, the only one that was read,`;
+  return `${source} has ${rows.length} rows. Its columns: ${JSON.stringify(list)}\nIts first rows, as written: ${JSON.stringify(sample)}`;
 }
 
 function shorten(value) {

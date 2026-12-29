@@ -1,35 +1,15 @@
 import { parse } from 'csv-parse/sync';
-import { detectType } from './column-types.js';
+import { createTable, FileError } from './table.js';
 
-// Keeps what the agent has to read, and what it costs, within reason.
-const maxColumns = 200;
-const maxNameLength = 100;
 const delimiters = [',', ';', '\t', '|'];
-
-// `code` is what the API returns; `details` fills in the translated message.
-export class CsvError extends Error {
-  constructor(code, details = {}) {
-    super(code);
-    this.code = code;
-    this.details = details;
-  }
-}
 
 export function parseCsv(buffer) {
   const text = decode(buffer);
-  if (!text.trim()) throw new CsvError('file_empty');
-  if (text.includes('\0')) throw new CsvError('not_a_csv');
+  if (!text.trim()) throw new FileError('file_empty');
+  if (text.includes('\0')) throw new FileError('not_a_csv');
 
   const delimiter = detectDelimiter(text);
-  const [header, ...rows] = readRecords(text, delimiter);
-  if (rows.length === 0) throw new CsvError('no_rows');
-  if (header.length > maxColumns) throw new CsvError('too_many_columns', { max: maxColumns });
-
-  const columns = uniqueNames(header).map((name, index) => ({
-    name,
-    ...detectType(rows.map((row) => row[index]), { decimalCommaLikely: delimiter === ';' }),
-  }));
-  return { columns, rows };
+  return createTable(readRecords(text, delimiter), { decimalCommaLikely: delimiter === ';' });
 }
 
 function decode(buffer) {
@@ -59,20 +39,9 @@ function readRecords(text, delimiter) {
     });
   } catch (error) {
     if (error.code === 'CSV_RECORD_INCONSISTENT_FIELDS_LENGTH') {
-      throw new CsvError('inconsistent_columns', { line: error.lines });
+      throw new FileError('inconsistent_columns', { line: error.lines });
     }
-    if (error.code?.startsWith('CSV_')) throw new CsvError('not_a_csv');
+    if (error.code?.startsWith('CSV_')) throw new FileError('not_a_csv');
     throw error;
   }
-}
-
-function uniqueNames(header) {
-  const used = new Set();
-  return header.map((original, index) => {
-    const base = original.slice(0, maxNameLength) || `Column ${index + 1}`;
-    let name = base;
-    for (let n = 2; used.has(name); n++) name = `${base} (${n})`;
-    used.add(name);
-    return name;
-  });
 }

@@ -48,8 +48,8 @@ function setBusy(busy) {
   sampleButton.disabled = busy;
 }
 
-// `getFile` returns the CSV as a File or Blob.
-async function loadCsv(name, getFile) {
+// `getFile` returns the CSV or Excel file as a File or Blob.
+async function loadFile(name, getFile) {
   preview.hidden = true;
   stopChat();
   setBusy(true);
@@ -58,11 +58,11 @@ async function loadCsv(name, getFile) {
     const source = await getFile();
     if (source.size > maxFileSize) return showError('file_too_large');
     // Keeps a copy, because the browser can't read a file again once it changes on disk.
-    const file = new Blob([await source.arrayBuffer()], { type: 'text/csv' });
+    const file = new Blob([await source.arrayBuffer()]);
 
-    const response = await fetch('/api/csv/preview', {
+    const response = await fetch('/api/preview', {
       method: 'POST',
-      headers: { 'Content-Type': 'text/csv' },
+      headers: { 'Content-Type': 'application/octet-stream' },
       body: file,
     });
     const result = await response.json().catch(() => ({ error: 'unknown' }));
@@ -72,16 +72,17 @@ async function loadCsv(name, getFile) {
     startChat(file);
     clearStatus();
   } catch (error) {
-    console.error('Could not load the CSV:', error);
+    console.error('Could not load the file:', error);
     showError('connection');
   } finally {
     setBusy(false);
   }
 }
 
-function showPreview(file, { columns, rowCount, preview: rows }) {
-  setText(document.querySelector('#summary'), 'preview.summary', {
+function showPreview(file, { sheet, columns, rowCount, preview: rows }) {
+  setText(document.querySelector('#summary'), sheet === undefined ? 'preview.summary' : 'preview.sheetSummary', {
     file,
+    sheet,
     rows: rowCount,
     columns: columns.length,
   });
@@ -104,9 +105,9 @@ fileInput.addEventListener('change', () => {
   const [file] = fileInput.files;
   // Lets the same file be chosen again after fixing it.
   fileInput.value = '';
-  if (file) loadCsv(file.name, () => file);
+  if (file) loadFile(file.name, () => file);
 });
 
-sampleButton.addEventListener('click', () => loadCsv('sales.csv', fetchSample));
+sampleButton.addEventListener('click', () => loadFile('sales.csv', fetchSample));
 
 await applyLanguage(savedLanguage());
