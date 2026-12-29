@@ -15,9 +15,9 @@ let file;
 let history = [];
 let pending;
 
-export function startChat(csv) {
+export function startChat(newFile) {
   stopChat();
-  file = csv;
+  file = newFile;
   chat.hidden = false;
 }
 
@@ -65,7 +65,7 @@ form.addEventListener('submit', async (event) => {
 
 async function ask(question, signal) {
   const body = new FormData();
-  body.set('file', file, 'data.csv');
+  body.set('file', file);
   body.set('question', question);
   body.set('history', JSON.stringify(history));
   body.set('language', document.documentElement.lang);

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="An agent that answers questions about your CSV files"
+      content="An agent that answers questions about your CSV and Excel files"
       data-i18n-content="app.description"
     />
     <title>csv-analyzer</title>
@@ -20,14 +20,14 @@
     </header>
     <main>
       <h1>csv-analyzer</h1>
-      <p data-i18n="app.intro">Upload a CSV and ask it questions, like “Which month had the most sales?”</p>
+      <p data-i18n="app.intro">Upload a CSV or Excel file and ask it questions, like “Which month had the most sales?”</p>
 
       <div class="actions">
-        <input id="file" class="visually-hidden" type="file" accept=".csv,text/csv" />
-        <label for="file" class="button primary" data-i18n="upload.choose">Choose a CSV file</label>
+        <input id="file" class="visually-hidden" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+        <label for="file" class="button primary" data-i18n="upload.choose">Choose a file</label>
         <button id="sample" class="button" type="button" data-i18n="upload.sample">Try a sample file</button>
       </div>
-      <p class="hint" data-i18n="upload.limits">Up to 5 MB. This site doesn't store your file. Your questions, the column names and the data needed to answer are sent to Claude, Anthropic's AI model.</p>
+      <p class="hint" data-i18n="upload.limits">CSV or Excel (.xlsx), up to 5 MB. In a workbook, only the first sheet with data is read. This site doesn't store your file. Your questions, the column names and the data needed to answer are sent to Claude, Anthropic's AI model.</p>
       <p id="status" role="status"></p>
 
       <section id="preview" aria-labelledby="preview-title" hidden>

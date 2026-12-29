@@ -3,8 +3,9 @@ import express from 'express';
 import helmet from 'helmet';
 import { languages } from '../public/i18n.js';
 import { AgentError, askAgent, createClient } from './agent.js';
-import { CsvError, parseCsv } from './csv.js';
+import { readFile } from './file.js';
 import { createQuestionLimits } from './limits.js';
+import { FileError } from './table.js';
 
 const publicDir = fileURLToPath(new URL('../public', import.meta.url));
 const previewRows = 10;
@@ -32,21 +33,22 @@ export function createApp({ client = createClient(), trustedProxies = 0, limits 
   });
 
   // The file is only read to answer the request; it is never stored.
-  app.post('/api/csv/preview', express.raw({ type: 'text/csv', limit: '5mb' }), (req, res) => {
-    if (!Buffer.isBuffer(req.body)) throw new CsvError('file_empty');
-    const { columns, rows } = parseCsv(req.body);
-    res.json({ columns, rowCount: rows.length, preview: rows.slice(0, previewRows) });
+  app.post('/api/preview', express.raw({ type: 'application/octet-stream', limit: '5mb' }), async (req, res) => {
+    if (!Buffer.isBuffer(req.body)) throw new FileError('file_empty');
+    const { columns, rows, sheet } = await readFile(req.body);
+    res.json({ sheet, columns, rowCount: rows.length, preview: rows.slice(0, previewRows) });
   });
 
-  // Takes a form with the CSV, the question and the conversation so far, so nothing has to be stored.
+  // Takes a form with the file, the question and the conversation so far, so nothing has to be stored.
   const readForm = express.raw({ type: 'multipart/form-data', limit: '6mb' });
   app.post('/api/ask', createQuestionLimits(limits), readForm, async (req, res) => {
     const { file, question, history, language } = await readQuestion(req);
-    const table = parseCsv(file);
 
     const abort = new AbortController();
     res.on('close', () => abort.abort());
     try {
+      const table = await readFile(file);
+      abort.signal.throwIfAborted();
       res.json(await askAgent({ client, table, question, history, language, signal: abort.signal }));
     } catch (error) {
       // Nobody is waiting for the answer anymore.
@@ -61,7 +63,7 @@ export function createApp({ client = createClient(), trustedProxies = 0, limits 
 
   app.use((error, req, res, next) => {
     if (res.headersSent) return next(error);
-    if (error instanceof CsvError) {
+    if (error instanceof FileError) {
       return res.status(422).json({ error: error.code, details: error.details });
     }
     if (error instanceof BadRequest) return res.status(400).json({ error: 'bad_request' });

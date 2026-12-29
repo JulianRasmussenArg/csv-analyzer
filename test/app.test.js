@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { after, before, test } from 'node:test';
 import { createApp } from '../src/app.js';
+import { createWorkbook, number, row, text } from './workbook.js';
 
 let server;
 let baseUrl;
@@ -34,9 +35,9 @@ test('an unknown API route returns a 404 error code', async () => {
 });
 
 function preview(body) {
-  return fetch(`${baseUrl}/api/csv/preview`, {
+  return fetch(`${baseUrl}/api/preview`, {
     method: 'POST',
-    headers: { 'Content-Type': 'text/csv' },
+    headers: { 'Content-Type': 'application/octet-stream' },
     body,
   });
 }
@@ -49,6 +50,17 @@ test('the sample file can be previewed', async () => {
   assert.equal(result.rowCount, 48);
   assert.equal(result.preview.length, 10);
   assert.deepEqual(result.columns.map(({ type }) => type), ['date', 'text', 'text', 'number', 'number', 'number']);
+});
+
+test('an Excel file can be previewed', async () => {
+  const response = await preview(createWorkbook({ Sales: row(1, text('A1', 'total')) + row(2, number('A2', 5)) }));
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), {
+    sheet: 'Sales',
+    columns: [{ name: 'total', type: 'number', decimal: '.' }],
+    rowCount: 1,
+    preview: [['5']],
+  });
 });
 
 test('a file with errors returns a code and its details', async () => {

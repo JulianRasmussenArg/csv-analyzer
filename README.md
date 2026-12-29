@@ -1,6 +1,6 @@
 # csv-analyzer
 
-An agent that answers questions about your CSV files. Upload a file, ask "Which month had the most sales?", and get the number, a chart, and the calculation behind it.
+An agent that answers questions about your CSV and Excel files. Upload a file, ask "Which month had the most sales?", and get the number, a chart, and the calculation behind it.
 
 **[Try it live](https://csv-analyzer-xs5p.onrender.com/)**. There is a sample file, so you don't need your own. The first visit can take about a minute, because the free server goes to sleep when nobody uses it.
 
@@ -43,13 +43,17 @@ npm test
 
 ## Supported files
 
-- Up to 5 MB, with column names in the first row
-- Separated by commas, semicolons, tabs or `|`
+- CSV or Excel (`.xlsx`), up to 5 MB, with column names in the first row
+- CSV files separated by commas, semicolons, tabs or `|`
 - Numbers written as `1,234.56` or `1.234,56`, with or without a currency symbol
 - Dates written as `2025-12-31`, `31/12/2025` or `12/31/2025`, and months as `2025-12` or `202512`
 - Missing values left empty or written as `NA`, `N/A`, `NaN`, `null` or `-`
 
+From an Excel file, the app reads the first sheet that has data and shows its name. It uses the formula results saved in the file and treats errors such as `#DIV/0!` as missing. Older `.xls` files and files with a password have to be saved as `.xlsx` without a password first.
+
 This app reads files in memory to answer each request and never stores them. To answer a question, it sends Claude the conversation, the column names, the first three rows and the results of the calculations, not the whole file.
+
+A small `.xlsx` file can expand to a huge one, so `src/excel.js` reads each one in a separate process with limited memory and time.
 
 ## How the agent works
 
