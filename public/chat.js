@@ -44,12 +44,36 @@ form.addEventListener('submit', async (event) => {
   const message = addMessage('chat.you', question);
   questionInput.value = '';
 
-  const result = await ask(question, request.signal);
+  let answer;
+  let text = '';
+  const showProgress = (event) => {
+    if (request !== pending) return;
+    if (event.type === 'text') {
+      text += event.text;
+      if (!text.trim()) return;
+      showStatus();
+      answer ??= addMessage('chat.agent', '');
+      // Screen readers wait until the answer is complete.
+      answer.setAttribute('aria-busy', 'true');
+      answer.querySelector('p').textContent = text.trimStart();
+    } else if (event.type === 'discard') {
+      text = '';
+      answer?.remove();
+      answer = undefined;
+      showStatus('chat.thinking');
+    } else if (event.type === 'query') {
+      showStatus('chat.running', false, { query: describeQuery(event.query) });
+    }
+  };
+
+  const result = await ask(question, request.signal, showProgress);
   // Another file was opened while waiting.
   if (request !== pending) return;
 
   pending = undefined;
   setBusy(false);
+  // An unfinished answer could be misleading, and a finished one is added again with its chart and queries.
+  answer?.remove();
   if (result.error) {
     showStatus(hasText(`error.${result.error}`) ? `error.${result.error}` : 'error.agent_unavailable', true);
     // Leaves the question ready to try again.
@@ -63,7 +87,8 @@ form.addEventListener('submit', async (event) => {
   questionInput.focus();
 });
 
-async function ask(question, signal) {
+// Calls `onProgress` with each event until the last one, which it returns.
+async function ask(question, signal, onProgress) {
   const body = new FormData();
   body.set('file', file);
   body.set('question', question);
@@ -71,11 +96,31 @@ async function ask(question, signal) {
   body.set('language', document.documentElement.lang);
   try {
     const response = await fetch('/api/ask', { method: 'POST', body, signal });
-    const result = await response.json().catch(() => ({}));
-    return response.ok ? result : { error: result.error ?? 'agent_unavailable' };
+    if (!response.ok) {
+      const { error = 'agent_unavailable' } = await response.json().catch(() => ({}));
+      return { error };
+    }
+    for await (const event of readEvents(response.body)) {
+      if (event.type === 'done' || event.type === 'error') return event;
+      onProgress(event);
+    }
+    throw new Error('The answer was cut off');
   } catch (error) {
     if (!signal.aborted) console.error('Could not ask the question:', error);
     return { error: 'connection' };
+  }
+}
+
+// Reads one JSON event per line. A chunk can hold several lines, or only part of one.
+async function* readEvents(body) {
+  const reader = body.pipeThrough(new TextDecoderStream()).getReader();
+  let rest = '';
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) return;
+    const lines = (rest + value).split('\n');
+    rest = lines.pop();
+    for (const line of lines) yield JSON.parse(line);
   }
 }
 
@@ -84,9 +129,9 @@ function setBusy(busy) {
   sendButton.disabled = busy;
 }
 
-function showStatus(key, isError = false) {
+function showStatus(key, isError = false, params) {
   status.classList.toggle('error', isError);
-  if (key) return setText(status, key);
+  if (key) return setText(status, key, params);
   delete status.dataset.i18n;
   status.textContent = '';
 }

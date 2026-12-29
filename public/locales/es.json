@@ -30,6 +30,7 @@
   "chat.placeholder": "¿Qué mes tuvo más ventas?",
   "chat.send": "Preguntar",
   "chat.thinking": "Buscando la respuesta…",
+  "chat.running": "Ejecutando {query}",
   "chat.you": "Preguntaste",
   "chat.agent": "Respuesta",
   "chat.steps": "Cómo se calculó",
