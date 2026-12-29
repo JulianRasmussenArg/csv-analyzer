@@ -1,3 +1,4 @@
+import { startBoard } from './board.js';
 import { startChat, stopChat } from './chat.js';
 import { hasText, languages, savedLanguage, saveLanguage, setLanguage, setText } from './i18n.js';
 import { fillTable } from './table.js';
@@ -99,6 +100,20 @@ async function fetchSample() {
   return response.blob();
 }
 
+// The section is in the address, so it can be linked and the back button works.
+function showSection() {
+  const section = location.hash === '#applications' ? 'applications' : 'files';
+  for (const link of document.querySelectorAll('nav a')) {
+    const current = link.hash === `#${section}`;
+    if (current) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+    document.querySelector(`${link.hash}-view`).hidden = !current;
+  }
+}
+
+window.addEventListener('hashchange', showSection);
+showSection();
+
 languageSelect.addEventListener('change', () => applyLanguage(languageSelect.value));
 
 fileInput.addEventListener('change', () => {
@@ -111,3 +126,4 @@ fileInput.addEventListener('change', () => {
 sampleButton.addEventListener('click', () => loadFile('sales.csv', fetchSample));
 
 await applyLanguage(savedLanguage());
+await startBoard();

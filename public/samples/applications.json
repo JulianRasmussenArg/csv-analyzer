@@ -1,0 +1,62 @@
+[
+  {
+    "company": "Northwind Labs",
+    "role": "Backend Developer",
+    "stage": "interview",
+    "updatedAt": "2026-12-28",
+    "update": {
+      "en": "They proposed a technical interview for January 5.",
+      "es": "Propusieron una entrevista técnica para el 5 de enero."
+    }
+  },
+  {
+    "company": "Blue Harbor",
+    "role": "Full Stack Developer",
+    "stage": "sent",
+    "updatedAt": "2026-12-27",
+    "update": {
+      "en": "They confirmed that they received your application.",
+      "es": "Confirmaron que recibieron tu postulación."
+    }
+  },
+  {
+    "company": "Pampa Software",
+    "role": "Node.js Developer",
+    "stage": "in_progress",
+    "updatedAt": "2026-12-23",
+    "update": {
+      "en": "They sent a coding exercise, due on January 4.",
+      "es": "Enviaron un ejercicio de programación para entregar hasta el 4 de enero."
+    }
+  },
+  {
+    "company": "Cobalt Studio",
+    "role": "Frontend Developer",
+    "stage": "rejected",
+    "updatedAt": "2026-12-21",
+    "update": {
+      "en": "They chose another candidate.",
+      "es": "Eligieron a otra persona para el puesto."
+    }
+  },
+  {
+    "company": "Andes Data",
+    "role": "API Developer",
+    "stage": "offer",
+    "updatedAt": "2026-12-18",
+    "update": {
+      "en": "They sent an offer and are waiting for your answer.",
+      "es": "Enviaron una oferta y esperan tu respuesta."
+    }
+  },
+  {
+    "company": "Lumen Works",
+    "role": "Software Engineer",
+    "stage": "sent",
+    "updatedAt": "2026-12-15",
+    "update": {
+      "en": "You sent your application. No reply yet.",
+      "es": "Enviaste tu postulación. Todavía no respondieron."
+    }
+  }
+]

@@ -20,44 +20,59 @@
     </header>
     <main>
       <h1>csv-analyzer</h1>
-      <p data-i18n="app.intro">Upload a CSV or Excel file and ask it questions, like “Which month had the most sales?”</p>
+      <nav aria-label="Sections" data-i18n-aria-label="nav.label">
+        <a href="#files" aria-current="page" data-i18n="nav.files">File analyst</a>
+        <a href="#applications" data-i18n="nav.applications">Job applications</a>
+      </nav>
 
-      <div class="actions">
-        <input id="file" class="visually-hidden" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
-        <label for="file" class="button primary" data-i18n="upload.choose">Choose a file</label>
-        <button id="sample" class="button" type="button" data-i18n="upload.sample">Try a sample file</button>
-      </div>
-      <p class="hint" data-i18n="upload.limits">CSV or Excel (.xlsx), up to 5 MB. In a workbook, only the first sheet with data is read. This site doesn't store your file. Your questions, the column names and the data needed to answer are sent to Claude, Anthropic's AI model.</p>
-      <p id="status" role="status"></p>
+      <div id="files-view">
+        <p data-i18n="app.intro">Upload a CSV or Excel file and ask it questions, like “Which month had the most sales?”</p>
 
-      <section id="preview" aria-labelledby="preview-title" hidden>
-        <h2 id="preview-title" data-i18n="preview.title">What's in the file</h2>
-        <p id="summary"></p>
-        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="preview-title">
-          <table id="preview-table"></table>
+        <div class="actions">
+          <input id="file" class="visually-hidden" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+          <label for="file" class="button primary" data-i18n="upload.choose">Choose a file</label>
+          <button id="sample" class="button" type="button" data-i18n="upload.sample">Try a sample file</button>
         </div>
-        <p id="preview-note" class="hint"></p>
-      </section>
+        <p class="hint" data-i18n="upload.limits">CSV or Excel (.xlsx), up to 5 MB. In a workbook, only the first sheet with data is read. This site doesn't store your file. Your questions, the column names and the data needed to answer are sent to Claude, Anthropic's AI model.</p>
+        <p id="status" role="status"></p>
 
-      <section id="chat" aria-labelledby="chat-title" hidden>
-        <h2 id="chat-title" data-i18n="chat.title">Ask about your data</h2>
-        <ol id="messages" aria-live="polite"></ol>
-        <p id="chat-status" role="status"></p>
-        <form id="ask">
-          <label for="question" data-i18n="chat.question">Your question</label>
-          <div class="ask-row">
-            <input
-              id="question"
-              type="text"
-              maxlength="1000"
-              autocomplete="off"
-              required
-              placeholder="Which month had the most sales?"
-              data-i18n-placeholder="chat.placeholder"
-            />
-            <button class="button primary" type="submit" data-i18n="chat.send">Ask</button>
+        <section id="preview" aria-labelledby="preview-title" hidden>
+          <h2 id="preview-title" data-i18n="preview.title">What's in the file</h2>
+          <p id="summary"></p>
+          <div class="table-scroll" tabindex="0" role="region" aria-labelledby="preview-title">
+            <table id="preview-table"></table>
           </div>
-        </form>
+          <p id="preview-note" class="hint"></p>
+        </section>
+
+        <section id="chat" aria-labelledby="chat-title" hidden>
+          <h2 id="chat-title" data-i18n="chat.title">Ask about your data</h2>
+          <ol id="messages" aria-live="polite"></ol>
+          <p id="chat-status" role="status"></p>
+          <form id="ask">
+            <label for="question" data-i18n="chat.question">Your question</label>
+            <div class="ask-row">
+              <input
+                id="question"
+                type="text"
+                maxlength="1000"
+                autocomplete="off"
+                required
+                placeholder="Which month had the most sales?"
+                data-i18n-placeholder="chat.placeholder"
+              />
+              <button class="button primary" type="submit" data-i18n="chat.send">Ask</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <section id="applications-view" aria-labelledby="board-title" hidden>
+        <h2 id="board-title" data-i18n="board.title">Job applications</h2>
+        <p data-i18n="board.intro">Follow each application from the day you send it to the final answer.</p>
+        <p class="hint" data-i18n="board.sample">This is a demo with made-up companies. It doesn't read any email yet.</p>
+        <p id="board-status" role="status"></p>
+        <div id="board"></div>
       </section>
     </main>
   </body>
